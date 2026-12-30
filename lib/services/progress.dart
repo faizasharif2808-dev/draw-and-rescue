@@ -50,7 +50,36 @@ class Progress {
   static Future<void> setAccessory(String id) =>
       _prefs.setString('accessory', id);
 
+  static int get coins => _prefs.getInt('coins') ?? 0;
+  static Future<void> addCoins(int n) => _prefs.setInt('coins', coins + n);
+
+  static String get character => _prefs.getString('character') ?? 'chick';
+  static Future<void> setCharacter(String id) =>
+      _prefs.setString('character', id);
+
+  static bool owns(String id) => _prefs.getBool('own_$id') ?? false;
+
+  static Future<bool> buy(String id, int price) async {
+    if (owns(id)) return true;
+    if (coins < price) return false;
+    await addCoins(-price);
+    await _prefs.setBool('own_$id', true);
+    return true;
+  }
+
+  static bool worldDone(int world) =>
+      List.generate(10, (i) => stars(world * 10 + i)).every((s) => s > 0);
+
   static Future<void> clear() async {
+    for (final key in [
+      'coins',
+      'character',
+      'own_duck',
+      'own_bunny',
+      'own_umbrella',
+    ]) {
+      await _prefs.remove(key);
+    }
     await _prefs.remove('accessory');
     for (var i = 0; i < 100; i++) {
       await _prefs.remove('stars_$i');

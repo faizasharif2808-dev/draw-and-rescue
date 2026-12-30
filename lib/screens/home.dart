@@ -5,6 +5,7 @@ import '../widgets/ui.dart';
 import 'closet.dart';
 import 'world_map.dart';
 import 'settings.dart';
+import 'stickers.dart';
 
 class Backdrop extends StatelessWidget {
   const Backdrop({super.key, required this.child});
@@ -47,7 +48,7 @@ class HomeScreen extends StatelessWidget {
                   Text(
                     'Draw & Rescue',
                     style: TextStyle(
-                      fontSize: 56,
+                      fontSize: 44,
                       fontWeight: FontWeight.bold,
                       color: outline ? null : Colors.amber,
                       foreground: outline
@@ -66,10 +67,10 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Floating(
-                  child: Image.asset('assets/images/chick.png', width: 100),
+                  child: Image.asset('assets/images/chick.png', width: 70),
                 ),
                 const SizedBox(width: 40),
-                Image.asset('assets/images/hen.png', width: 140),
+                Image.asset('assets/images/hen.png', width: 100),
               ],
             ),
             const SizedBox(height: 20),
@@ -81,18 +82,30 @@ class HomeScreen extends StatelessWidget {
               onTap: () => _open(context, const WorldMapScreen()),
             ),
             const SizedBox(height: 14),
-            GameButton(
-              icon: Icons.checkroom,
-              label: 'My Chick',
-              color: Colors.purple,
-              onTap: () => _open(context, const ClosetScreen()),
-            ),
-            const SizedBox(height: 14),
-            GameButton(
-              icon: Icons.settings,
-              label: 'Settings',
-              color: Colors.blue,
-              onTap: () => _open(context, const SettingsScreen()),
+            Wrap(
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: [
+                GameButton(
+                  icon: Icons.storefront,
+                  label: 'Shop',
+                  color: Colors.purple,
+                  onTap: () => _open(context, const ClosetScreen()),
+                ),
+                GameButton(
+                  icon: Icons.emoji_events,
+                  label: 'Stickers',
+                  color: Colors.pink,
+                  onTap: () => _open(context, const StickersScreen()),
+                ),
+                GameButton(
+                  icon: Icons.settings,
+                  label: 'Settings',
+                  color: Colors.blue,
+                  onTap: () => _open(context, const SettingsScreen()),
+                ),
+              ],
             ),
           ],
         ),

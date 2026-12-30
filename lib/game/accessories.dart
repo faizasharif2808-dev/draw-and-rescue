@@ -38,6 +38,21 @@ void drawAccessory(Canvas canvas, String id) {
       const Offset(0, -0.16),
       frame,
     );
+  } else if (id == 'umbrella') {
+    canvas.drawLine(
+      const Offset(-0.05, -0.34),
+      const Offset(-0.05, -0.62),
+      Paint()
+        ..color = Colors.brown
+        ..strokeWidth = 0.05,
+    );
+    canvas.drawArc(
+      const Rect.fromLTRB(-0.5, -0.85, 0.4, -0.4),
+      3.1416,
+      3.1416,
+      true,
+      Paint()..color = Colors.red,
+    );
   } else if (id == 'crown') {
     canvas.drawPath(
       triangle(const [

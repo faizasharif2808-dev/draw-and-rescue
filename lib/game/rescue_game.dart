@@ -29,6 +29,7 @@ class RescueGame extends Forge2DGame with DragCallbacks {
       const [14.0, 11.0, 9.0][Progress.difficulty] * levels[level.value].ink;
   double get walkSpeed => Progress.speed * (levels[level.value].ice ? 1.35 : 1);
   int fails = 0;
+  bool shieldUsed = false;
 
   Chick? chick;
   final lines = <DrawnLine>[];
@@ -49,6 +50,8 @@ class RescueGame extends Forge2DGame with DragCallbacks {
     await super.onLoad();
     await images.loadAll([
       'chick_body.png',
+      'duck_body.png',
+      'bunny_body.png',
       'background_snow.png',
       'background_night.png',
       'hen.png',
@@ -147,6 +150,7 @@ class RescueGame extends Forge2DGame with DragCallbacks {
       item.removeFromParent();
     }
     jumped.clear();
+    shieldUsed = false;
     extras
       ..clear()
       ..addAll([for (final x in levels[level.value].rocks) Rock(x)]);
@@ -249,7 +253,15 @@ class RescueGame extends Forge2DGame with DragCallbacks {
 
     var hit = false;
     for (final rock in extras.whereType<Rock>()) {
-      if (rock.hits(position)) hit = true;
+      if (rock.hits(position)) {
+        // The umbrella saves the chick once in each try.
+        if (Progress.accessory == 'umbrella' && !shieldUsed) {
+          shieldUsed = true;
+          rock.removeFromParent();
+          continue;
+        }
+        hit = true;
+      }
       rock.watch(position.x, dt, walkSpeed, data.wind);
     }
 
@@ -304,7 +316,10 @@ class RescueGame extends Forge2DGame with DragCallbacks {
       extras.add(burst);
       world.add(burst);
     }
-    if (stars > 0) Progress.save(level.value, stars);
+    if (stars > 0) {
+      Progress.save(level.value, stars);
+      Progress.addCoins(stars * 5);
+    }
   }
 
   void _showResult(int stars) {
@@ -400,7 +415,7 @@ class Chick extends BodyComponent {
       canvas.drawLine(Offset(hip, 0.2), foot, leg);
       canvas.drawLine(foot, foot.translate(0.1, 0), leg);
     }
-    Sprite(rescue.images.fromCache('chick_body.png')).render(
+    Sprite(rescue.images.fromCache('${Progress.character}_body.png')).render(
       canvas,
       position: Vector2(0, -0.06),
       size: Vector2.all(0.9),
