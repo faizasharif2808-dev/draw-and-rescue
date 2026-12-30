@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/progress.dart';
 import 'ui.dart';
 
 class ResultPopup extends StatelessWidget {
@@ -38,7 +39,7 @@ class ResultPopup extends StatelessWidget {
             child: FittedBox(fit: BoxFit.scaleDown, child: _card(won, title)),
           ),
         ),
-        if (won) const Positioned.fill(child: Confetti()),
+        if (won && !Progress.calm) const Positioned.fill(child: Confetti()),
       ],
     );
   }

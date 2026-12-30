@@ -111,11 +111,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 0xFFC62828: 'Red',
                 0xFF1565C0: 'Blue',
               }, 'lineColor'),
+              _choice('Line thickness', Progress.lineWidth, {
+                0.1: 'Thin',
+                0.14: 'Normal',
+                0.22: 'Thick',
+              }, 'lineWidth'),
+              _switch('Buttons on the left', Progress.leftButtons,
+                  'leftButtons'),
+              _switch('Fewer animations', Progress.calm, 'calm'),
+              _choice('Break reminder', Progress.breakMinutes, const {
+                0: 'Off',
+                15: '15 min',
+                30: '30 min',
+              }, 'break'),
+              const ListTile(
+                title: Text('Privacy'),
+                subtitle: Text(
+                  'No ads and no accounts. Progress stays on this device.',
+                ),
+              ),
               TextButton(
                 onPressed: _reset,
                 child: const Text('Reset progress'),
               ),
-              const ListTile(title: Text('Version 1.1.0')),
+              const ListTile(title: Text('Version 2.0.0')),
             ],
           ),
         ),

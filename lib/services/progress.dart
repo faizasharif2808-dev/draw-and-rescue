@@ -70,7 +70,21 @@ class Progress {
   static bool worldDone(int world) =>
       List.generate(10, (i) => stars(world * 10 + i)).every((s) => s > 0);
 
+  static double get lineWidth => _prefs.getDouble('lineWidth') ?? 0.14;
+  static bool get leftButtons => _prefs.getBool('leftButtons') ?? false;
+  static bool get calm => _prefs.getBool('calm') ?? false;
+  static int get breakMinutes => _prefs.getInt('break') ?? 0;
+
+  static String get _today => DateTime.now().toString().substring(0, 10);
+  static bool get dailyDone => _prefs.getString('daily') == _today;
+  static Future<void> claimDaily() async {
+    if (dailyDone) return;
+    await _prefs.setString('daily', _today);
+    await addCoins(30);
+  }
+
   static Future<void> clear() async {
+    await _prefs.remove('daily');
     for (final key in [
       'coins',
       'character',

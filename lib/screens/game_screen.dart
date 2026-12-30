@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import '../data/levels.dart';
 import '../game/rescue_game.dart';
+import '../services/progress.dart';
 import '../widgets/result_popup.dart';
 import '../widgets/pause_menu.dart';
 import '../widgets/ui.dart';
 import 'settings.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.level});
+  const GameScreen({super.key, required this.level, this.daily = false});
+
+  final bool daily;
 
   final int level;
 
@@ -18,11 +23,37 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  late final game = RescueGame(widget.level);
+  late final game = RescueGame(widget.level, daily: widget.daily);
 
   String _task(int i) => levels[i].tip;
 
   bool paused = false;
+  static final _played = Stopwatch()..start();
+  Timer? _breakTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _breakTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      final limit = Progress.breakMinutes;
+      if (limit == 0 || paused || _played.elapsed.inMinutes < limit) return;
+      _played.reset();
+      _setPaused(true);
+      showDialog<void>(
+        context: context,
+        builder: (_) => const AlertDialog(
+          title: Text('Time for a break!'),
+          content: Text('Rest your eyes and drink some water.'),
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _breakTimer?.cancel();
+    super.dispose();
+  }
 
   void _setPaused(bool value) {
     value ? game.pauseEngine() : game.resumeEngine();
@@ -77,7 +108,11 @@ class _GameScreenState extends State<GameScreen> {
                     ),
                   ),
                   const Spacer(),
-                  FittedBox(
+                  Align(
+                    alignment: Progress.leftButtons
+                        ? Alignment.centerLeft
+                        : Alignment.centerRight,
+                    child: FittedBox(
                     child: Row(
                       children: [
                         GameButton(
@@ -115,6 +150,7 @@ class _GameScreenState extends State<GameScreen> {
                       ],
                     ),
                   ),
+                  ),
                 ],
               ),
             ),
@@ -126,10 +162,12 @@ class _GameScreenState extends State<GameScreen> {
                 : ResultPopup(
                     stars: stars,
                     last: game.level.value == levels.length - 1,
-                    onNext: game.nextLevel,
+                    onNext: widget.daily
+                        ? () => Navigator.pop(context)
+                        : game.nextLevel,
                     onRetry: game.reset,
                     onLevels: () => Navigator.pop(context),
-                    onSkip: game.fails >= 3 ? game.skip : null,
+                    onSkip: !widget.daily && game.fails >= 3 ? game.skip : null,
                   ),
           ),
           if (paused)

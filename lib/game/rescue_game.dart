@@ -17,7 +17,7 @@ import 'hazards.dart';
 import 'tutorial.dart';
 
 class RescueGame extends Forge2DGame with DragCallbacks {
-  RescueGame(int start) : level = ValueNotifier<int>(start);
+  RescueGame(int start, {this.daily = false}) : level = ValueNotifier<int>(start);
 
   final ValueNotifier<int> level;
   final extras = <Component>[]; // rocks and hint
@@ -28,6 +28,7 @@ class RescueGame extends Forge2DGame with DragCallbacks {
   double get maxInk =>
       const [14.0, 11.0, 9.0][Progress.difficulty] * levels[level.value].ink;
   double get walkSpeed => Progress.speed * (levels[level.value].ice ? 1.35 : 1);
+  final bool daily; // bonus round: no stars saved
   int fails = 0;
   bool shieldUsed = false;
 
@@ -90,6 +91,11 @@ class RescueGame extends Forge2DGame with DragCallbacks {
   bool get snowy => level.value >= 10 && level.value < 20;
 
   void _buildLevel() {
+    Audio.setTrack(
+      level.value < 10
+          ? 'music.wav'
+          : (level.value < 20 ? 'music_snow.wav' : 'music_night.wav'),
+    );
     final data = levels[level.value];
     background?.sprite = Sprite(images.fromCache(theme));
     for (final item in scenery) {
@@ -317,8 +323,12 @@ class RescueGame extends Forge2DGame with DragCallbacks {
       world.add(burst);
     }
     if (stars > 0) {
-      Progress.save(level.value, stars);
-      Progress.addCoins(stars * 5);
+      if (daily) {
+        Progress.claimDaily();
+      } else {
+        Progress.save(level.value, stars);
+        Progress.addCoins(stars * 5);
+      }
     }
   }
 
@@ -470,7 +480,7 @@ class DrawnLine extends BodyComponent {
   void _addShapes() {
     for (var i = 1; i < points.length; i++) {
       body.createShape(
-        Capsule(center1: points[i - 1], center2: points[i], radius: 0.07),
+        Capsule(center1: points[i - 1], center2: points[i], radius: Progress.lineWidth / 2),
         ShapeDef(),
       );
     }
@@ -489,7 +499,7 @@ class DrawnLine extends BodyComponent {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = 0.14,
+        ..strokeWidth = Progress.lineWidth,
     );
   }
 }

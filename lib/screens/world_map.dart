@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../services/progress.dart';
 import '../widgets/ui.dart';
+import '../data/levels.dart';
 import 'closet.dart';
+import 'game_screen.dart';
 import 'home.dart';
 import 'settings.dart';
 import 'stickers.dart';
@@ -76,6 +78,17 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
               runSpacing: 12,
               alignment: WrapAlignment.center,
               children: [
+                GameButton(
+                  icon: Progress.dailyDone ? Icons.check : Icons.today,
+                  label: Progress.dailyDone ? 'Done today' : 'Daily +30',
+                  color: Colors.teal,
+                  onTap: () => _show(
+                    GameScreen(
+                      level: DateTime.now().day % levels.length,
+                      daily: true,
+                    ),
+                  ),
+                ),
                 GameButton(
                   icon: Icons.storefront,
                   label: 'Shop',

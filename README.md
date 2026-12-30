@@ -4,12 +4,12 @@ A drawing puzzle game for kids, built with Flutter. Draw a line to make a bridge
 
 ## Features
 
-- 10 physics-based levels with gaps, ramps, water and falling rocks
-- Garden, snow and night themes
-- Star rating based on how much ink you use
-- Unlockable hats and glasses for the chick
-- Tutorial hand and English voice prompts
-- Sounds, music, confetti and saved progress
+- 30 levels across Garden, Snow and Night worlds
+- Bridges, roofs, spikes, ice, wind, water and falling rocks
+- Undo, hints and level skip for younger players
+- Coins, chick friends, hats and stickers
+- Daily challenge
+- Pause menu and settings, including difficulty and break reminder
 
 ## Built with
 
