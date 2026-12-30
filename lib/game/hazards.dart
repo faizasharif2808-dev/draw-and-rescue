@@ -3,7 +3,6 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter/material.dart';
 
 import '../data/levels.dart';
-import '../services/progress.dart';
 import 'rescue_game.dart';
 
 // Waits in the sky and falls when the chick comes near.
@@ -20,11 +19,14 @@ class Rock extends BodyComponent {
   bool armed = false;
   double fallTime = 0;
 
-  void watch(double chickX, double dt) {
+  void watch(double chickX, double dt, double speed, double wind) {
     if (!isMounted || !armed) return;
-    if (fallTime == 0 && chickX < x - Progress.speed * 0.87) return;
+    if (fallTime == 0 && chickX < x - speed * 0.87) return;
     if (fallTime == 0) body.type = BodyType.dynamic;
     fallTime += dt;
+    if (wind != 0 && body.position.y < -0.3) {
+      body.linearVelocity = Vector2(wind, body.linearVelocity.y);
+    }
     if (fallTime > 2.5) removeFromParent();
   }
 
@@ -101,9 +103,36 @@ class Hint extends Component {
       Offset(level.leftEdge - 0.3, 1.45),
       Offset(level.rightEdge + 0.3, level.henGround - 0.05),
     );
-    for (final x in level.rocks) {
+    for (final x in level.spikes) {
       final ground = x < 0 ? 1.5 : level.henGround;
+      // A low ramp up, across and down again.
+      dots(Offset(x - 1.1, ground), Offset(x - 0.5, ground - 0.25));
+      dots(Offset(x - 0.5, ground - 0.25), Offset(x + 0.5, ground - 0.25));
+      dots(Offset(x + 0.5, ground - 0.25), Offset(x + 1.1, ground));
+    }
+    for (var x in level.rocks) {
+      final ground = x < 0 ? 1.5 : level.henGround;
+      x += level.wind * 0.6;
       dots(Offset(x - 0.8, ground - 1.4), Offset(x + 0.8, ground - 1.4));
     }
+  }
+}
+
+class Spikes extends PositionComponent {
+  Spikes(this.x, this.ground) : super(priority: 1);
+@override
+  final double x;
+  final double ground;
+
+  @override
+  void render(Canvas canvas) {
+    final path = Path()..moveTo(x - 0.4, ground);
+    for (var i = 0; i < 4; i++) {
+      final start = x - 0.4 + i * 0.2;
+      path
+        ..lineTo(start + 0.1, ground - 0.25)
+        ..lineTo(start + 0.2, ground);
+    }
+    canvas.drawPath(path, Paint()..color = Colors.blueGrey.shade800);
   }
 }

@@ -20,10 +20,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   late final game = RescueGame(widget.level);
 
-  String _task(int i) {
-    if (levels[i].rocks.isNotEmpty) return 'Draw a bridge and a roof!';
-    return 'Draw a bridge!';
-  }
+  String _task(int i) => levels[i].tip;
 
   bool paused = false;
 

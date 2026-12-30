@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/audio.dart';
 import '../widgets/ui.dart';
 import 'closet.dart';
-import 'level_select.dart';
+import 'world_map.dart';
 import 'settings.dart';
 
 class Backdrop extends StatelessWidget {
@@ -78,7 +78,7 @@ class HomeScreen extends StatelessWidget {
               label: 'PLAY',
               color: Colors.green,
               size: 34,
-              onTap: () => _open(context, const LevelSelectScreen()),
+              onTap: () => _open(context, const WorldMapScreen()),
             ),
             const SizedBox(height: 14),
             GameButton(

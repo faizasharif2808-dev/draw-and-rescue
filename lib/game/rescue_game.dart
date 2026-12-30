@@ -25,7 +25,9 @@ class RescueGame extends Forge2DGame with DragCallbacks {
   final result = ValueNotifier<int?>(null); // stars, 0 means failed
   final inkLeft = ValueNotifier<double>(1);
 
-  double get maxInk => const [14.0, 11.0, 9.0][Progress.difficulty];
+  double get maxInk =>
+      const [14.0, 11.0, 9.0][Progress.difficulty] * levels[level.value].ink;
+  double get walkSpeed => Progress.speed * (levels[level.value].ice ? 1.35 : 1);
   int fails = 0;
 
   Chick? chick;
@@ -97,6 +99,8 @@ class RescueGame extends Forge2DGame with DragCallbacks {
         Ground(data.rightEdge, 14, data.henGround),
         Hen(position: Vector2(4.5, data.henGround - 0.45)),
         if (data.water) Water(data.leftEdge, data.rightEdge),
+        for (final x in data.spikes)
+          Spikes(x, x < 0 ? 1.5 : data.henGround),
         for (final x in data.hurdles)
           Hurdle(x, x < 0 ? 1.5 : data.henGround),
       ]);
@@ -150,11 +154,7 @@ class RescueGame extends Forge2DGame with DragCallbacks {
     world.addAll(extras);
     _addChick();
     if (fails >= 2 && Progress.autoHint) showHint();
-    Voice.say(
-      levels[level.value].rocks.isEmpty
-          ? 'Draw a bridge!'
-          : 'Draw a bridge and a roof!',
-    );
+    Voice.say(levels[level.value].tip);
   }
 
   void undo() {
@@ -234,15 +234,15 @@ class RescueGame extends Forge2DGame with DragCallbacks {
     }
     if (!walking) return;
 
-    c.body.linearVelocity = Vector2(Progress.speed, c.body.linearVelocity.y);
+    c.body.linearVelocity = Vector2(walkSpeed, c.body.linearVelocity.y);
 
     final data = levels[level.value];
     final position = c.body.position;
     // Jump when a hurdle is just ahead.
     for (final x in data.hurdles) {
       final gap = x - position.x;
-      if (gap > 0 && gap < Progress.speed * 0.53 && jumped.add(x)) {
-        c.body.linearVelocity = Vector2(Progress.speed, -4.5);
+      if (gap > 0 && gap < walkSpeed * 0.53 && jumped.add(x)) {
+        c.body.linearVelocity = Vector2(walkSpeed, -4.5);
         Audio.play('jump.wav');
       }
     }
@@ -250,7 +250,14 @@ class RescueGame extends Forge2DGame with DragCallbacks {
     var hit = false;
     for (final rock in extras.whereType<Rock>()) {
       if (rock.hits(position)) hit = true;
-      rock.watch(position.x, dt);
+      rock.watch(position.x, dt, walkSpeed, data.wind);
+    }
+
+    for (final x in data.spikes) {
+      final ground = x < 0 ? 1.5 : data.henGround;
+      if ((position.x - x).abs() < 0.4 && position.y > ground - 0.5) {
+        hit = true;
+      }
     }
 
     if ((position.x - lastX).abs() > 0.1) {

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../data/levels.dart';
 import '../services/progress.dart';
 import 'game_screen.dart';
 import 'home.dart';
 
 class LevelSelectScreen extends StatefulWidget {
-  const LevelSelectScreen({super.key});
+  const LevelSelectScreen({super.key, required this.world});
+
+  final int world; // 0 garden, 1 snow, 2 night
 
   @override
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
@@ -29,8 +30,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
         child: Column(
           children: [
             const Row(children: [BackButton()]),
-            const Text(
-              'Choose a Level',
+            Text(
+              const ['Garden', 'Snow', 'Night'][widget.world],
               style: TextStyle(
                 fontSize: 36,
                 fontWeight: FontWeight.bold,
@@ -43,7 +44,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               runSpacing: 12,
               alignment: WrapAlignment.center,
               children: [
-                for (var i = 0; i < levels.length; i++) _tile(i),
+                for (var i = widget.world * 10; i < widget.world * 10 + 10; i++)
+                  _tile(i),
               ],
             ),
           ],
@@ -82,6 +84,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     s < Progress.stars(i) ? Icons.star : Icons.star_border,
                     size: 18,
                     color: Colors.yellow,
+                    shadows: const [Shadow(blurRadius: 3)],
                   ),
               ],
             ),
