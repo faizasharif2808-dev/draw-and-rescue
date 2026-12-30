@@ -13,7 +13,7 @@ class Audio {
   static void startMusic() {
     if (_playing || !Progress.musicOn) return;
     _playing = true;
-    FlameAudio.bgm.play('music.wav', volume: 0.3);
+    FlameAudio.bgm.play('music.wav', volume: Progress.volume);
   }
 
   static void stopMusic() {

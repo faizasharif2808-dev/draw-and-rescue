@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 
 import '../services/audio.dart';
@@ -12,41 +15,108 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  Future<void> _set(String key, Object value) async {
+    await Progress.set(key, value);
+    if (mounted) setState(() {});
+  }
+
+  Widget _switch(String title, bool value, String key) => SwitchListTile(
+    title: Text(title),
+    value: value,
+    onChanged: (v) => _set(key, v),
+  );
+
+  Widget _choice<T>(String title, T value, Map<T, String> items, String key) =>
+      ListTile(
+        title: Text(title),
+        trailing: DropdownButton<T>(
+          value: value,
+          items: [
+            for (final e in items.entries)
+              DropdownMenuItem(value: e.key, child: Text(e.value)),
+          ],
+          onChanged: (v) => _set(key, v as Object),
+        ),
+      );
+
+  // A sum that small children cannot easily solve.
+  Future<void> _reset() async {
+    final a = 6 + Random().nextInt(4), b = 6 + Random().nextInt(4);
+    var answer = '';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Parents: what is $a × $b?'),
+        content: TextField(
+          keyboardType: TextInputType.number,
+          onChanged: (v) => answer = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, answer.trim() == '${a * b}'),
+            child: const Text('Reset progress'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await Progress.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Backdrop(
       child: Card(
+        margin: const EdgeInsets.all(12),
         child: SizedBox(
-          width: 320,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                const BackButton(),
-                SwitchListTile(
-                  title: const Text('Sound effects'),
-                  value: Progress.soundOn,
-                  onChanged: (v) async {
-                    await Progress.setSound(v);
-                    setState(() {});
+          width: 420,
+          child: ListView(
+            children: [
+              const Row(children: [BackButton()]),
+              SwitchListTile(
+                title: const Text('Music'),
+                value: Progress.musicOn,
+                onChanged: (v) async {
+                  await Progress.setMusic(v);
+                  v ? Audio.startMusic() : Audio.stopMusic();
+                  setState(() {});
+                },
+              ),
+              ListTile(
+                title: const Text('Music volume'),
+                subtitle: Slider(
+                  value: Progress.volume,
+                  onChanged: (v) {
+                    FlameAudio.bgm.audioPlayer.setVolume(v);
+                    _set('volume', v);
                   },
                 ),
-                SwitchListTile(
-                  title: const Text('Music'),
-                  value: Progress.musicOn,
-                  onChanged: (v) async {
-                    await Progress.setMusic(v);
-                    v ? Audio.startMusic() : Audio.stopMusic();
-                    setState(() {});
-                  },
-                ),
-                TextButton(
-                  onPressed: () async {
-                    await Progress.clear();
-                  },
-                  child: const Text('Reset progress'),
-                ),
-              ],
-            ),
+              ),
+              _switch('Sound effects', Progress.soundOn, 'sound'),
+              _switch('Voice', Progress.voiceOn, 'voice'),
+              _switch('Vibration', Progress.vibrationOn, 'vibration'),
+              _switch('Auto hint', Progress.autoHint, 'autoHint'),
+              _choice('Difficulty', Progress.difficulty, const {
+                0: 'Easy',
+                1: 'Normal',
+                2: 'Hard',
+              }, 'difficulty'),
+              _choice('Chick speed', Progress.speed, {
+                1.1: 'Slow',
+                1.5: 'Normal',
+                2.0: 'Fast',
+              }, 'speed'),
+              _choice('Line color', Progress.lineColor, const {
+                0xFF4E342E: 'Brown',
+                0xFF6A1B9A: 'Purple',
+                0xFFC62828: 'Red',
+                0xFF1565C0: 'Blue',
+              }, 'lineColor'),
+              TextButton(
+                onPressed: _reset,
+                child: const Text('Reset progress'),
+              ),
+              const ListTile(title: Text('Version 1.1.0')),
+            ],
           ),
         ),
       ),

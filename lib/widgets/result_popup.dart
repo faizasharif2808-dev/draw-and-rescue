@@ -10,6 +10,7 @@ class ResultPopup extends StatelessWidget {
     required this.onNext,
     required this.onRetry,
     required this.onLevels,
+    this.onSkip,
   });
 
   final int stars; // 0 means failed
@@ -17,6 +18,7 @@ class ResultPopup extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onRetry;
   final VoidCallback onLevels;
+  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +81,12 @@ class ResultPopup extends StatelessWidget {
             children: [
               GameButton(icon: Icons.grid_view, color: Colors.blue, onTap: onLevels),
               GameButton(icon: Icons.replay, color: Colors.purple, onTap: onRetry),
+              if (!won && onSkip != null)
+                GameButton(
+                  icon: Icons.skip_next,
+                  label: 'Skip',
+                  onTap: onSkip!,
+                ),
               if (won)
                 GameButton(
                   icon: Icons.arrow_forward,

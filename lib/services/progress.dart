@@ -9,7 +9,25 @@ class Progress {
 
   static int stars(int level) => _prefs.getInt('stars_$level') ?? 0;
 
-  static bool unlocked(int level) => level == 0 || stars(level - 1) > 0;
+  static bool unlocked(int level) => level == 0 ||
+      stars(level - 1) > 0 ||
+      (_prefs.getBool('skip_${level - 1}') ?? false);
+
+  static Future<void> setSkipped(int level) =>
+      _prefs.setBool('skip_$level', true);
+
+  static bool get voiceOn => _prefs.getBool('voice') ?? true;
+  static bool get vibrationOn => _prefs.getBool('vibration') ?? true;
+  static bool get autoHint => _prefs.getBool('autoHint') ?? true;
+  static double get volume => _prefs.getDouble('volume') ?? 0.3;
+  static int get difficulty => _prefs.getInt('difficulty') ?? 1;
+  static double get speed => _prefs.getDouble('speed') ?? 1.5;
+  static int get lineColor => _prefs.getInt('lineColor') ?? 0xFF4E342E;
+  static Future<void> set(String key, Object v) async {
+    if (v is bool) await _prefs.setBool(key, v);
+    if (v is int) await _prefs.setInt(key, v);
+    if (v is double) await _prefs.setDouble(key, v);
+  }
 
   static Future<void> save(int level, int value) async {
     if (value > stars(level)) await _prefs.setInt('stars_$level', value);
@@ -36,6 +54,7 @@ class Progress {
     await _prefs.remove('accessory');
     for (var i = 0; i < 100; i++) {
       await _prefs.remove('stars_$i');
+      await _prefs.remove('skip_$i');
     }
   }
 }

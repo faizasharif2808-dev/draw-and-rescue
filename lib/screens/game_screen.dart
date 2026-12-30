@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../data/levels.dart';
 import '../game/rescue_game.dart';
 import '../widgets/result_popup.dart';
+import '../widgets/pause_menu.dart';
 import '../widgets/ui.dart';
+import 'settings.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key, required this.level});
@@ -21,6 +23,13 @@ class _GameScreenState extends State<GameScreen> {
   String _task(int i) {
     if (levels[i].rocks.isNotEmpty) return 'Draw a bridge and a roof!';
     return 'Draw a bridge!';
+  }
+
+  bool paused = false;
+
+  void _setPaused(bool value) {
+    value ? game.pauseEngine() : game.resumeEngine();
+    setState(() => paused = value);
   }
 
   @override
@@ -75,9 +84,15 @@ class _GameScreenState extends State<GameScreen> {
                     child: Row(
                       children: [
                         GameButton(
-                          icon: Icons.grid_view,
+                          icon: Icons.pause,
                           color: Colors.blue,
-                          onTap: () => Navigator.pop(context),
+                          onTap: () => _setPaused(true),
+                        ),
+                        const SizedBox(width: 12),
+                        GameButton(
+                          icon: Icons.undo,
+                          color: Colors.teal,
+                          onTap: game.undo,
                         ),
                         const SizedBox(width: 12),
                         GameButton(
@@ -117,8 +132,22 @@ class _GameScreenState extends State<GameScreen> {
                     onNext: game.nextLevel,
                     onRetry: game.reset,
                     onLevels: () => Navigator.pop(context),
+                    onSkip: game.fails >= 3 ? game.skip : null,
                   ),
           ),
+          if (paused)
+            PauseMenu(
+              onResume: () => _setPaused(false),
+              onRestart: () {
+                game.reset();
+                _setPaused(false);
+              },
+              onSettings: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              ),
+              onHome: () => Navigator.popUntil(context, (r) => r.isFirst),
+            ),
         ],
       ),
     );

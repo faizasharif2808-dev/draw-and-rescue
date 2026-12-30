@@ -3,6 +3,7 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter/material.dart';
 
 import '../data/levels.dart';
+import '../services/progress.dart';
 import 'rescue_game.dart';
 
 // Waits in the sky and falls when the chick comes near.
@@ -21,7 +22,7 @@ class Rock extends BodyComponent {
 
   void watch(double chickX, double dt) {
     if (!isMounted || !armed) return;
-    if (fallTime == 0 && chickX < x - 1.3) return;
+    if (fallTime == 0 && chickX < x - Progress.speed * 0.87) return;
     if (fallTime == 0) body.type = BodyType.dynamic;
     fallTime += dt;
     if (fallTime > 2.5) removeFromParent();

@@ -5,6 +5,7 @@ import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/levels.dart';
 import '../services/audio.dart';
@@ -24,7 +25,8 @@ class RescueGame extends Forge2DGame with DragCallbacks {
   final result = ValueNotifier<int?>(null); // stars, 0 means failed
   final inkLeft = ValueNotifier<double>(1);
 
-  static const maxInk = 10.0; // meters
+  double get maxInk => const [14.0, 11.0, 9.0][Progress.difficulty];
+  int fails = 0;
 
   Chick? chick;
   final lines = <DrawnLine>[];
@@ -76,11 +78,11 @@ class RescueGame extends Forge2DGame with DragCallbacks {
   }
 
   // Levels 1-3 garden, 4-6 snow, 7-10 night.
-  String get theme => level.value < 3
+  String get theme => level.value < 10
       ? 'background.png'
-      : (level.value < 6 ? 'background_snow.png' : 'background_night.png');
+      : (level.value < 20 ? 'background_snow.png' : 'background_night.png');
 
-  bool get snowy => level.value >= 3 && level.value < 6;
+  bool get snowy => level.value >= 10 && level.value < 20;
 
   void _buildLevel() {
     final data = levels[level.value];
@@ -103,6 +105,7 @@ class RescueGame extends Forge2DGame with DragCallbacks {
   }
 
   void nextLevel() {
+    fails = 0;
     level.value = (level.value + 1) % levels.length;
     _buildLevel();
   }
@@ -146,11 +149,27 @@ class RescueGame extends Forge2DGame with DragCallbacks {
     if (level.value == 0) extras.add(Tutorial());
     world.addAll(extras);
     _addChick();
+    if (fails >= 2 && Progress.autoHint) showHint();
     Voice.say(
       levels[level.value].rocks.isEmpty
           ? 'Draw a bridge!'
           : 'Draw a bridge and a roof!',
     );
+  }
+
+  void undo() {
+    if (walking || finished || lines.isEmpty) return;
+    final line = lines.removeLast();
+    for (var i = 1; i < line.points.length; i++) {
+      inkUsed -= line.points[i - 1].distanceTo(line.points[i]);
+    }
+    inkLeft.value = 1 - inkUsed / maxInk;
+    line.removeFromParent();
+  }
+
+  void skip() {
+    Progress.setSkipped(level.value);
+    nextLevel();
   }
 
   void showHint() {
@@ -215,15 +234,15 @@ class RescueGame extends Forge2DGame with DragCallbacks {
     }
     if (!walking) return;
 
-    c.body.linearVelocity = Vector2(1.5, c.body.linearVelocity.y);
+    c.body.linearVelocity = Vector2(Progress.speed, c.body.linearVelocity.y);
 
     final data = levels[level.value];
     final position = c.body.position;
     // Jump when a hurdle is just ahead.
     for (final x in data.hurdles) {
       final gap = x - position.x;
-      if (gap > 0 && gap < 0.8 && jumped.add(x)) {
-        c.body.linearVelocity = Vector2(1.5, -4.5);
+      if (gap > 0 && gap < Progress.speed * 0.53 && jumped.add(x)) {
+        c.body.linearVelocity = Vector2(Progress.speed, -4.5);
         Audio.play('jump.wav');
       }
     }
@@ -282,6 +301,8 @@ class RescueGame extends Forge2DGame with DragCallbacks {
   }
 
   void _showResult(int stars) {
+    if (stars == 0) fails++;
+    if (Progress.vibrationOn) HapticFeedback.mediumImpact();
     result.value = stars;
     Voice.say(
       stars == 0
@@ -442,7 +463,7 @@ class DrawnLine extends BodyComponent {
     canvas.drawPath(
       path,
       Paint()
-        ..color = Colors.brown.shade800
+        ..color = Color(Progress.lineColor)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round

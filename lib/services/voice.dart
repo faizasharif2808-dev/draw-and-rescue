@@ -7,7 +7,7 @@ class Voice {
   static final _tts = FlutterTts();
 
   static Future<void> say(String text) async {
-    if (!Progress.soundOn) return;
+    if (!Progress.voiceOn) return;
     await _tts.stop();
     await _tts.setLanguage('en-US');
     // Speed values mean different things on web and mobile.
